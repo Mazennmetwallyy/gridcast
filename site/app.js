@@ -183,7 +183,12 @@
   function drawProfile(profile, home, greenest) {
     const sel = document.getElementById("region");
     const regions = [...new Set(profile.map((d) => d.region_name))].sort();
-    sel.innerHTML = regions.map((r) => `<option${r === home ? " selected" : ""}>${r}</option>`).join("");
+    sel.replaceChildren(...regions.map((r) => {
+      const opt = document.createElement("option");
+      opt.textContent = r;
+      opt.selected = r === home;
+      return opt;
+    }));
     const seasons = ["winter", "spring", "summer", "autumn"];
     const render = () => {
       const el = document.getElementById("chart-profile");
