@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gridcast</title>
+<meta name="description" content="How clean is Great Britain's electricity, and when will it be cleanest tomorrow? A daily pipeline and day-ahead carbon-intensity forecast.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..100,400..800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Crect width='2' height='10' fill='%232c7a68'/%3E%3Crect x='2' width='2' height='10' fill='%2386b27e'/%3E%3Crect x='4' width='2' height='10' fill='%23e2c36a'/%3E%3Crect x='6' width='2' height='10' fill='%23d48539'/%3E%3Crect x='8' width='2' height='10' fill='%238b3a2d'/%3E%3C/svg%3E">
+</head>
+<body>
+<header class="hero">
+  <div class="wrap">
+    <h1>Gridcast</h1>
+    <p class="lede">How much carbon Great Britain's electricity emits, every half-hour since 2023,
+      and a forecast of when it will be cleanest tomorrow.</p>
+  </div>
+  <figure class="stripes-fig">
+    <div id="stripes" class="stripes" role="img" aria-label="Daily average carbon intensity since January 2023, one stripe per week"></div>
+    <figcaption class="wrap stripes-cap">
+      <span>Each stripe is one week's average carbon intensity, from January 2023 to today.</span>
+      <span id="scale" class="scale" aria-hidden="true"></span>
+    </figcaption>
+  </figure>
+  <div class="wrap">
+    <p id="now" class="now">Loading the latest data…</p>
+  </div>
+</header>
+
+<main>
+  <section class="wrap" id="tomorrow">
+    <h2>Tomorrow's forecast</h2>
+    <p id="tomorrow-text" class="section-text"></p>
+    <div id="chart-forecast" class="chart"></div>
+    <div class="legend" id="legend-forecast"></div>
+  </section>
+
+  <section class="wrap" id="accuracy">
+    <h2>How good is the forecast?</h2>
+    <p class="section-text">Every month of 2026 was forecast by a model retrained only on data that
+      existed before that month, issued at 10:00 UTC for the whole of the next day
+      (14 to 38 hours ahead), using weather forecasts made two days before each hour. The ESO's final forecast is
+      issued much closer to real time, so it is a reference point rather than a fair rival.</p>
+    <div class="table-scroll">
+      <table id="scores">
+        <thead><tr><th scope="col">Method</th><th scope="col">Mean absolute error</th><th scope="col">Picks a 3-hour window within 5 g of the best</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <h3>The last three weeks of the test period</h3>
+    <div id="chart-backtest" class="chart"></div>
+    <div class="legend" id="legend-backtest"></div>
+    <h3>Error by month</h3>
+    <div id="chart-monthly-mae" class="chart chart-short"></div>
+    <div class="legend" id="legend-mae"></div>
+  </section>
+
+  <section class="wrap" id="when">
+    <h2>When is it cleanest where you live?</h2>
+    <p class="section-text">Average intensity by hour of day over the last 12 months, by season.
+      Darker cells are dirtier.</p>
+    <label class="select">Region
+      <select id="region"></select>
+    </label>
+    <div id="chart-profile" class="chart"></div>
+    <p id="greenest-text" class="section-text"></p>
+  </section>
+
+  <section class="wrap" id="trend">
+    <h2>The grid is changing</h2>
+    <p id="trend-text" class="section-text"></p>
+    <div id="chart-trend" class="chart"></div>
+    <h3>Where the electricity comes from</h3>
+    <div id="chart-mix" class="chart"></div>
+    <div class="legend" id="legend-mix"></div>
+  </section>
+
+  <section class="wrap" id="regions">
+    <h2>Right now, region by region</h2>
+    <p id="regions-text" class="section-text"></p>
+    <div id="chart-regions" class="chart"></div>
+  </section>
+</main>
+
+<footer class="wrap foot">
+  <p>Data: <a href="https://carbonintensity.org.uk">National Energy System Operator Carbon Intensity API</a>
+    and <a href="https://open-meteo.com">Open-Meteo</a> weather forecasts. Rebuilt every day by GitHub Actions.
+    <span id="generated"></span></p>
+  <p><a href="https://github.com/Mazennmetwallyy/gridcast">Source code, dbt models and method</a></p>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@observablehq/plot@0.6.16/dist/plot.umd.min.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

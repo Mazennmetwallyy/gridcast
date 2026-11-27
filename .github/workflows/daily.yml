@@ -1,0 +1,69 @@
+name: daily
+
+# 10:00 UTC is the forecast issue time the model is backtested on.
+on:
+  schedule:
+    - cron: "0 10 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: daily
+  cancel-in-progress: false
+
+jobs:
+  pipeline:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - run: pip install -e .
+
+      # Raw data and the forecast archive persist between runs as a release asset.
+      - name: Restore data
+        run: |
+          gh release download data --pattern data.tar.gz --dir . || echo "no saved data, doing a full backfill"
+          if [ -f data.tar.gz ]; then tar -xzf data.tar.gz; fi
+
+      - name: Extract and load
+        run: |
+          gridcast snapshot
+          gridcast ingest
+
+      - name: Transform and test (dbt)
+        run: dbt build --project-dir dbt --profiles-dir dbt
+
+      - name: Backtest, forecast tomorrow, export dashboard data
+        run: |
+          gridcast backtest
+          gridcast predict
+          gridcast export
+
+      - name: Save data
+        run: |
+          tar -czf data.tar.gz data/raw data/predictions
+          gh release view data >/dev/null 2>&1 || gh release create data --title "Pipeline data" --notes "Raw Parquet and forecast archive used by the daily pipeline. Overwritten every run."
+          gh release upload data data.tar.gz --clobber
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+
+  deploy:
+    needs: pipeline
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

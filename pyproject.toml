@@ -1,0 +1,38 @@
+[project]
+name = "gridcast"
+version = "0.1.0"
+description = "UK grid carbon-intensity pipeline: ingestion, dbt warehouse, day-ahead forecasting and a static dashboard."
+requires-python = ">=3.10"
+dependencies = [
+  "duckdb>=1.1",
+  "dbt-core>=1.9,<2",
+  "dbt-duckdb>=1.9,<2",
+  "pandas>=2.2",
+  "pyarrow>=16",
+  "scikit-learn>=1.5",
+  "holidays>=0.50",
+  "requests>=2.31",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "ruff>=0.6"]
+
+[project.scripts]
+gridcast = "gridcast.cli:main"
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "SIM"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

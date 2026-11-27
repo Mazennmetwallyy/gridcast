@@ -1,0 +1,78 @@
+version: 2
+
+models:
+  - name: stg_national_intensity
+    description: National half-hourly carbon intensity (gCO2/kWh) from the ESO Carbon Intensity API.
+    columns:
+      - name: period_start_utc
+        tests: [unique, not_null]
+      - name: actual_gco2
+        tests:
+          - in_range:
+              arguments: {min_value: 0, max_value: 600}
+      - name: eso_forecast_gco2
+        description: >
+          A few dozen 2025 periods have an actual but no forecast in the API, so this
+          check warns instead of failing.
+        tests:
+          - not_null:
+              config: {severity: warn}
+          - in_range:
+              arguments: {min_value: 0, max_value: 600}
+      - name: intensity_index
+        tests:
+          - accepted_values:
+              arguments:
+                values: ["very low", "low", "moderate", "high", "very high"]
+  - name: stg_national_generation
+    description: National generation mix, one row per period per fuel (percent of generation).
+    tests:
+      - unique_combination:
+              arguments: {columns: [period_start_utc, fuel]}
+    columns:
+      - name: share_pct
+        tests:
+          - in_range:
+              arguments: {min_value: 0, max_value: 100}
+      - name: fuel
+        tests:
+          - accepted_values:
+              arguments:
+                values: [biomass, coal, imports, gas, nuclear, other, hydro, solar, wind]
+  - name: stg_regional_intensity
+    description: Regional forecast intensity for the 14 DNO regions plus 4 national aggregates.
+    tests:
+      - unique_combination:
+              arguments: {columns: [period_start_utc, region_id]}
+    columns:
+      - name: region_id
+        tests:
+          - not_null
+          - in_range:
+              arguments: {min_value: 1, max_value: 18}
+      - name: forecast_gco2
+        tests:
+          - in_range:
+              arguments: {min_value: 0, max_value: 1000}
+  - name: stg_regional_generation
+    tests:
+      - unique_combination:
+              arguments: {columns: [period_start_utc, region_id, fuel]}
+  - name: stg_weather_d1
+    description: Day-ahead weather forecasts at 10 UK sites (wind clusters + demand centres).
+    tests:
+      - unique_combination:
+              arguments: {columns: [hour_utc, site]}
+    columns:
+      - name: wind_speed_100m_ms
+        tests:
+          - in_range:
+              arguments: {min_value: 0, max_value: 80}
+  - name: stg_weather_live
+    tests:
+      - unique_combination:
+              arguments: {columns: [issued_at_utc, hour_utc, site]}
+  - name: stg_eso_forecast_snapshots
+    tests:
+      - unique_combination:
+              arguments: {columns: [issued_at_utc, period_start_utc]}

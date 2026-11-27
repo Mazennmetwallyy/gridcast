@@ -1,0 +1,10 @@
+gridcast:
+  target: dev
+  outputs:
+    dev:
+      type: duckdb
+      path: "{{ env_var('GRIDCAST_DB', 'data/gridcast.duckdb') }}"
+      threads: 4
+      extensions: ["icu"]
+      settings:
+        TimeZone: "UTC"
